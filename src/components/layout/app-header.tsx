@@ -12,18 +12,29 @@ import {
   CandlestickChart,
   BookOpen,
   Landmark,
+  LogOut,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/hooks/use-auth";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 export function AppHeader() {
   const pathname = usePathname();
+  const { user, logout } = useAuth();
 
   const navLinks = [
     { href: "/", label: "Dashboard", icon: Activity },
     { href: "/profile", label: "Holdings", icon: Briefcase },
-    { href: "#", label: "Positions", icon: CandlestickChart },
-    { href: "#", label: "Orders", icon: BookOpen },
-    { href: "#", label: "Funds", icon: Landmark },
+    { href: "/positions", label: "Positions", icon: CandlestickChart },
+    { href: "/orders", label: "Orders", icon: BookOpen },
+    { href: "/funds", label: "Funds", icon: Landmark },
   ];
 
   return (
@@ -73,14 +84,29 @@ export function AppHeader() {
             <Bell className="h-5 w-5" />
             <span className="sr-only">Notifications</span>
           </Button>
-          <Avatar>
-            <AvatarImage
-              src="https://placehold.co/40x40.png"
-              alt="@pravin"
-              data-ai-hint="profile picture"
-            />
-            <AvatarFallback>P</AvatarFallback>
-          </Avatar>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+               <Avatar className="cursor-pointer">
+                <AvatarImage
+                  src={user?.photoURL || "https://placehold.co/40x40.png"}
+                  alt={user?.displayName || "User"}
+                  data-ai-hint="profile picture"
+                />
+                <AvatarFallback>{user?.displayName?.[0] || 'U'}</AvatarFallback>
+              </Avatar>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuLabel>My Account</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem asChild>
+                <Link href="/profile">Profile</Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={logout}>
+                <LogOut className="mr-2 h-4 w-4" />
+                <span>Log out</span>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
     </header>
